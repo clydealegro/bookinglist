@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Reports — WhereiPark Admin</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 13px; }
+
+    /* Top Nav */
+    .topnav { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 16px; }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-icon { width: 28px; height: 28px; background: #00A7CA; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+    .logo-text { font-weight: 700; font-size: 15px; color: #1a1a1a; }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .nav-btn { padding: 5px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 12px; color: #374151; cursor: pointer; }
+    .nav-divider { width: 1px; height: 20px; background: #e5e7eb; }
+    .avatar { width: 30px; height: 30px; background: #1a1a1a; border-radius: 50%; }
+
+    /* Page card */
+    .page { background: #fff; margin: 16px; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; }
+
+    /* Page header */
+    .page-top { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f3f4f6; flex-wrap: wrap; gap: 10px; }
+    .page-title { font-size: 18px; font-weight: 700; color: #111; }
+    .action-btns { display: flex; gap: 8px; align-items: center; }
+    .btn-primary { padding: 7px 14px; background: #00A7CA; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .btn-primary:hover { background: #0088A3; }
+    .btn-ghost { padding: 7px 12px; background: #F8F9FA; color: #000; border: 1px solid #CDCDCD; border-radius: 6px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .btn-ghost:hover { background: #e9ecef; }
+    .col-badge { background: #00A7CA; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 10px; margin-left: 2px; }
+
+    /* Column toggle panel */
+    .col-toggle-wrap { position: relative; }
+    .col-panel { position: absolute; right: 0; top: calc(100% + 6px); width: 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 100; padding: 8px 0; }
+    .col-section-label { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 14px 4px; }
+    .col-divider { border: none; border-top: 1px solid #f3f4f6; margin: 4px 0; }
+    .col-item { display: flex; align-items: center; gap: 8px; padding: 5px 14px; cursor: pointer; }
+    .col-item:hover { background: #f9fafb; }
+    .col-item input[type=checkbox] { accent-color: #00A7CA; cursor: pointer; }
+    .col-item label { font-size: 12px; color: #374151; cursor: pointer; flex: 1; }
+
+    /* Toolbar */
+    .toolbar { padding: 10px 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #f3f4f6; }
+    .search-wrap { flex: 1; min-width: 200px; position: relative; }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 13px; pointer-events: none; }
+    .search-wrap input { width: 100%; padding: 7px 12px 7px 32px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; color: #374151; outline: none; }
+    .search-wrap input:focus { border-color: #00A7CA; }
+    .filter-select { padding: 7px 28px 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; color: #374151; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24'%3E%3Cpath fill='%236b7280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 8px center; appearance: none; cursor: pointer; outline: none; }
+    .filter-select.active { border-color: #00A7CA; color: #00A7CA; background-color: #e6f7fb; }
+    .filter-select:focus { border-color: #00A7CA; }
+
+    /* Results bar */
+    .results-bar { padding: 6px 20px; font-size: 11px; color: #9ca3af; border-bottom: 1px solid #f3f4f6; background: #fafafa; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #f9fafb; }
+    th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 700; color: #6b7280; white-space: nowrap; border-bottom: 1px solid #e5e7eb; cursor: pointer; user-select: none; }
+    th:hover { background: #f3f4f6; }
+    .sort-arrow { opacity: 0.4; font-size: 9px; margin-left: 3px; }
+    .sort-arrow.asc::after { content: '▲'; }
+    .sort-arrow.desc::after { content: '▼'; }
+    .sort-arrow.none::after { content: '↕'; }
+    tbody tr { border-bottom: 1px solid #f3f4f6; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafafa; }
+    td { padding: 10px 14px; vertical-align: top; }
+    .cell-name { font-weight: 500; color: #111827; font-size: 13px; }
+    .cell-sub { font-size: 11px; color: #6b7280; margin-top: 2px; line-height: 1.5; }
+    .id-link { color: #00A7CA; font-weight: 600; font-size: 12px; text-decoration: underline; cursor: pointer; }
+    .id-link:hover { color: #0088A3; }
+    .more-link { font-size: 11px; color: #00A7CA; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 3px; }
+    .more-link:hover { color: #0088A3; }
+    .extra-detail { display: none; }
+    .extra-detail.open { display: block; }
+
+    /* Badges */
+    .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; white-space: nowrap; margin: 1px 0; line-height: 1.7; }
+    .b-green  { background: #d1fae5; color: #065f46; }
+    .b-red    { background: #fee2e2; color: #991b1b; }
+    .b-yellow { background: #fef3c7; color: #92400e; }
+    .b-gray   { background: #f3f4f6; color: #6b7280; }
+    .b-teal   { background: #ccfbf1; color: #0f766e; }
+    .b-blue   { background: #dbeafe; color: #1e40af; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+
+    /* Actions column */
+    .actions { display: flex; gap: 2px; }
+    .icon-btn { padding: 4px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #6b7280; border-radius: 4px; }
+    .icon-btn:hover { color: #00A7CA; background: #f3f4f6; }
+
+    /* Pagination */
+    .pagination { padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #6b7280; border-top: 1px solid #f3f4f6; flex-wrap: wrap; gap: 8px; }
+    .page-btns { display: flex; gap: 4px; }
+    .pg-btn { padding: 4px 10px; border: 1px solid #e5e7eb; border-radius: 5px; background: #fff; cursor: pointer; font-size: 11px; color: #374151; }
+    .pg-btn.active { background: #00A7CA; color: #fff; border-color: #00A7CA; }
+    .pg-btn:hover:not(.active):not([disabled]) { background: #f9fafb; }
+    .pg-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 48px 20px; color: #9ca3af; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="topnav">
+    <div class="logo">
+      <div class="logo-icon">P</div>
+      <span class="logo-text">whereipark</span>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn">Admin ▾</button>
+      <div class="nav-divider"></div>
+      <div class="avatar"></div>
+    </div>
+  </nav>
+
+  <!-- Main Page Card -->
+  <div class="page">
+
+    <!-- Page Header -->
+    <div class="page-top">
+      <h1 class="page-title">Booking Reports</h1>
+      <div class="action-btns">
+        <button class="btn-primary" id="btn-export"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Export as CSV</button>
+        <button class="btn-ghost" id="btn-reset">Reset</button>
+        <div class="col-toggle-wrap">
+          <button class="btn-ghost" id="btn-columns"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg> Columns <span id="col-count" class="col-badge">8</span></button>
+          <div class="col-panel" id="col-panel" style="display:none">
+            <div id="col-panel-inner"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar: Search + Filters -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input type="text" id="search-input" placeholder="Search by customer name, email, booking ID, listing…">
+      </div>
+      <select id="filter-date" class="filter-select">
+        <option value="">All Dates</option>
+        <option value="this-month">This Month</option>
+        <option value="last-month">Last Month</option>
+        <option value="last-3">Last 3 Months</option>
+        <option value="last-6">Last 6 Months</option>
+      </select>
+      <select id="filter-status" class="filter-select">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Cancelled">Cancelled</option>
+        <option value="Paused">Paused</option>
+        <option value="Pending">Pending</option>
+      </select>
+      <select id="filter-site" class="filter-select">
+        <!-- populated by JS -->
+      </select>
+    </div>
+
+    <!-- Results bar -->
+    <div class="results-bar" id="results-bar">Loading…</div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table id="bookings-table">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+  </div>
+
+  <script>
+    // ─── Data (sourced from production admin/bookings page) ─────────────────────
+    const BOOKINGS = [
+      { id: 56720, dateBooked: '2025-04-18', customer: { name: 'Hannah Mathew', email: 'hannah.mathew@email.com', phone: '', status: 'Verified' }, listing: { name: '1199 Park Ave', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 450, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Nicole Perich', email: 'nicole.perich@parking.com', phone: '' }, site: 'New York', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56719, dateBooked: '2025-04-17', customer: { name: 'Suriya Kumar', email: 'suriya.kumar@email.com', phone: '', status: 'Verified' }, listing: { name: '1550 7th St NW - Jefferson MarketPlace', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 275, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Brian', email: 'bj@whereipark.com', phone: '' }, site: 'Washington DC', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56718, dateBooked: '2025-04-16', customer: { name: 'Neel Kanda', email: 'neel.kanda@email.com', phone: '', status: 'Verified' }, listing: { name: '40 E 89th St', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 520, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Nicole Perich', email: 'nicole.perich@parking.com', phone: '' }, site: 'New York', platform: 'Spacer', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56717, dateBooked: '2025-04-15', customer: { name: 'Robert Smith', email: 'robert.smith@email.com', phone: '', status: 'Verified' }, listing: { name: '255 Ranee Ave', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 195, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Toronto Tirone', email: 'tirone@parking.com', phone: '' }, site: 'Toronto', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56716, dateBooked: '2025-04-14', customer: { name: 'John Smith', email: 'john.smith@email.com', phone: '', status: 'Verified' }, listing: { name: '26 Wellington St E', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 220, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Randy Bauer', email: 'randy.bauer@parking.com', phone: '' }, site: 'Toronto', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56715, dateBooked: '2025-04-13', customer: { name: 'kingcon01', email: 'kingcon01@test.com', phone: '', status: 'Pending' }, listing: { name: '5875 Explorer Dr', classification: 'Monthly', spaces: 1 }, status: 'Cancelled', hostResponse: 'N/A', bgCheck: 'N/A', startDate: '2025-04-15', endDate: '2026-04-14', amount: 0, paymentSource: '', coupons: '', contact: { name: '', email: '', phone: '' }, site: 'Toronto', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56714, dateBooked: '2025-04-12', customer: { name: 'kwickqa', email: 'kwickqa@test.com', phone: '', status: 'Pending' }, listing: { name: 'Outdoor Parking (Philadelphia)', classification: 'Casual', spaces: 1 }, status: 'Cancelled', hostResponse: 'N/A', bgCheck: 'N/A', startDate: '2025-04-15', endDate: '2025-10-14', amount: 0, paymentSource: '', coupons: '', contact: { name: 'Ramon Retana', email: 'ramon.retana@parking.com', phone: '' }, site: 'Philadelphia', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56713, dateBooked: '2025-04-11', customer: { name: 'Hing', email: 'hing@email.com', phone: '', status: 'Verified' }, listing: { name: '1910 Putty Hill Avenue', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 150, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Ramin Salimi', email: 'ramin.salimi@parking.com', phone: '' }, site: 'Baltimore', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56712, dateBooked: '2025-04-10', customer: { name: 'suriyarajkumarsrk', email: 'suriyarajkumarsrk@test.com', phone: '', status: 'Pending' }, listing: { name: '2000 Sqft Fenced Space', classification: 'Monthly', spaces: 1 }, status: 'Pending', hostResponse: 'Pending', bgCheck: 'Pending', startDate: '2025-05-01', endDate: '2026-04-30', amount: 200, paymentSource: 'Credit Card', coupons: '', contact: { name: '', email: '', phone: '' }, site: 'Los Angeles', platform: 'Spacer', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56711, dateBooked: '2025-04-09', customer: { name: 'parttest twelve', email: 'parttest@test.com', phone: '', status: 'Pending' }, listing: { name: '2807 Cresmont Ave', classification: 'Casual', spaces: 1 }, status: 'Cancelled', hostResponse: 'N/A', bgCheck: 'N/A', startDate: '2025-04-10', endDate: '2025-10-09', amount: 0, paymentSource: '', coupons: '', contact: { name: 'Ramon Retana', email: 'ramon.retana@parking.com', phone: '' }, site: 'Philadelphia', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56710, dateBooked: '2025-04-08', customer: { name: 'Lojgjsks', email: 'lojgjsks@test.com', phone: '', status: 'Pending' }, listing: { name: '12635 Weld County Rd 6 1/4', classification: 'Monthly', spaces: 1 }, status: 'Cancelled', hostResponse: 'N/A', bgCheck: 'N/A', startDate: '2025-04-10', endDate: '2026-04-09', amount: 0, paymentSource: '', coupons: '', contact: { name: 'Brian', email: 'bj@whereipark.com', phone: '' }, site: 'Washington DC', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56709, dateBooked: '2025-04-07', customer: { name: 'Uno QC', email: 'uno.qc@test.com', phone: '', status: 'Pending' }, listing: { name: '1550 7th St NW - Jefferson MarketPlace', classification: 'Monthly', spaces: 1 }, status: 'Cancelled', hostResponse: 'N/A', bgCheck: 'N/A', startDate: '2025-04-08', endDate: '2026-04-07', amount: 0, paymentSource: '', coupons: '', contact: { name: 'Brian', email: 'bj@whereipark.com', phone: '' }, site: 'Washington DC', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56708, dateBooked: '2025-04-06', customer: { name: 'Hannah Mathew', email: 'hannah.mathew@email.com', phone: '', status: 'Verified' }, listing: { name: '40 E 89th St', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 520, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Nicole Perich', email: 'nicole.perich@parking.com', phone: '' }, site: 'New York', platform: 'Parkhound', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Arrive - ParkWhiz/BestParking', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56705, dateBooked: '2025-04-04', customer: { name: 'Neel Kanda', email: 'neel.kanda@email.com', phone: '', status: 'Verified' }, listing: { name: '1199 Park Ave', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-03-01', endDate: '2026-02-28', amount: 450, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Nicole Perich', email: 'nicole.perich@parking.com', phone: '' }, site: 'New York', platform: 'Parkhound', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Arrive - ParkWhiz/BestParking', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56704, dateBooked: '2025-04-03', customer: { name: 'Robert Smith', email: 'robert.smith@email.com', phone: '', status: 'Verified' }, listing: { name: '5875 Explorer Dr', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 180, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Randy Bauer', email: 'randy.bauer@parking.com', phone: '' }, site: 'Toronto', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56703, dateBooked: '2025-04-02', customer: { name: 'John Smith', email: 'john.smith@email.com', phone: '', status: 'Verified' }, listing: { name: '255 Ranee Ave', classification: 'Monthly', spaces: 1 }, status: 'Paused', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-03-01', endDate: '2026-02-28', amount: 195, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Toronto Tirone', email: 'tirone@parking.com', phone: '' }, site: 'Toronto', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56702, dateBooked: '2025-04-01', customer: { name: 'Suriya Kumar', email: 'suriya.kumar@email.com', phone: '', status: 'Verified' }, listing: { name: '26 Wellington St E', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 220, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Randy Bauer', email: 'randy.bauer@parking.com', phone: '' }, site: 'Toronto', platform: 'Spacer', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56701, dateBooked: '2025-03-30', customer: { name: 'Hing', email: 'hing@email.com', phone: '', status: 'Verified' }, listing: { name: '1910 Putty Hill Avenue', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2026-03-31', amount: 150, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Ramin Salimi', email: 'ramin.salimi@parking.com', phone: '' }, site: 'Baltimore', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56700, dateBooked: '2025-03-28', customer: { name: 'Hannah Mathew', email: 'hannah.mathew@email.com', phone: '', status: 'Verified' }, listing: { name: '2807 Cresmont Ave', classification: 'Monthly', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-03-01', endDate: '2026-02-28', amount: 175, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Ramon Retana', email: 'ramon.retana@parking.com', phone: '' }, site: 'Philadelphia', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: '', priceChange: '', payoutHold: false, ga4: '' },
+      { id: 56699, dateBooked: '2025-03-25', customer: { name: 'Neel Kanda', email: 'neel.kanda@email.com', phone: '', status: 'Verified' }, listing: { name: 'Outdoor Parking (Philadelphia)', classification: 'Casual', spaces: 1 }, status: 'Active', hostResponse: 'Approved', bgCheck: 'Passed', startDate: '2025-04-01', endDate: '2025-09-30', amount: 120, paymentSource: 'Credit Card', coupons: '', contact: { name: 'Ramon Retana', email: 'ramon.retana@parking.com', phone: '' }, site: 'Philadelphia', platform: 'WhereiPark', bdSpecialist: '', buildingOwner: '', programs: '', partner: 'Way.com', priceChange: '', payoutHold: false, ga4: '' },
+    ];
+
+    // ─── Column Definitions ────────────────────────────────────────────────────
+    const COLUMNS = [
+      { key: 'id',          label: 'ID',             sortField: 'id',            defaultVisible: true  },
+      { key: 'customer',    label: 'Customer',        sortField: 'customerName',  defaultVisible: true  },
+      { key: 'listing',     label: 'Listing',         sortField: 'listingName',   defaultVisible: true  },
+      { key: 'statuses',    label: 'Statuses',        sortField: null,            defaultVisible: true  },
+      { key: 'period',      label: 'Period',          sortField: 'startDate',     defaultVisible: true  },
+      { key: 'financials',  label: 'Financials',      sortField: 'amount',        defaultVisible: true  },
+      { key: 'contact',     label: 'Company Contact', sortField: 'contactName',   defaultVisible: true  },
+      { key: 'site',        label: 'Site',            sortField: 'site',          defaultVisible: true  },
+      { key: 'spaces',      label: 'Spaces Booked',   sortField: 'spaces',        defaultVisible: false },
+      { key: 'metro',       label: 'Metro Area',      sortField: 'site',          defaultVisible: false },
+      { key: 'bd',          label: 'BD Specialist',   sortField: 'bdSpecialist',  defaultVisible: false },
+      { key: 'owner',       label: 'Building Owner',  sortField: 'buildingOwner', defaultVisible: false },
+      { key: 'programs',    label: 'Programs',        sortField: 'programs',      defaultVisible: false },
+      { key: 'partner',     label: 'Partner',         sortField: 'partner',       defaultVisible: false },
+      { key: 'priceChange', label: 'Price Change',    sortField: 'priceChange',   defaultVisible: false },
+      { key: 'payoutHold',      label: 'Payout Hold',          sortField: 'payoutHold',        defaultVisible: false },
+      { key: 'ga4',             label: 'GA4 Source',           sortField: 'ga4',               defaultVisible: false },
+      { key: 'platform',        label: 'Platform',             sortField: 'platform',          defaultVisible: true  },
+      { key: 'pausedDate',      label: 'Paused Date',          sortField: 'pausedDate',        defaultVisible: false },
+      { key: 'resumedDate',     label: 'Resumed Date',         sortField: 'resumedDate',       defaultVisible: false },
+      { key: 'requestedStart',  label: 'Requested Start Date', sortField: 'requestedStart',    defaultVisible: false },
+      { key: 'couponsSep',      label: 'Coupons',              sortField: 'coupons',           defaultVisible: false },
+      { key: 'company',         label: 'Company',              sortField: 'company',           defaultVisible: false },
+      { key: 'bgDetail',        label: 'Background Check',     sortField: 'bgCheck',           defaultVisible: false },
+      { key: 'listingClass',    label: 'Listing Classification',sortField: 'listingClass',     defaultVisible: false },
+      { key: 'actions',         label: 'Actions',              sortField: null,                defaultVisible: true  },
+    ];
+
+    // ─── App State ─────────────────────────────────────────────────────────────
+    const state = {
+      search: '',
+      filterDate: '',
+      filterStatus: '',
+      filterSite: '',
+      sortField: 'id',
+      sortDir: 'desc',
+      page: 1,
+      perPage: 25,
+      visibleCols: Object.fromEntries(COLUMNS.map(c => [c.key, c.defaultVisible])),
+      expandedContacts: new Set(),
+    };
+
+    // ─── Helpers ───────────────────────────────────────────────────────────────
+    function badge(text) {
+      if (!text || text === '') return '<span class="badge b-gray">—</span>';
+      const map = {
+        'Active': 'b-green', 'Passed': 'b-green', 'Approved': 'b-green',
+        'Host Approved': 'b-green', 'BG Passed': 'b-green', 'Verified': 'b-teal',
+        'Cancelled': 'b-red',
+        'Pending': 'b-yellow', 'Host Pending': 'b-yellow', 'BG Pending': 'b-yellow',
+        'Paused': 'b-orange',
+        'N/A': 'b-gray',
+      };
+      const cls = map[text] || 'b-gray';
+      return `<span class="badge ${cls}">${text}</span>`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    }
+
+    function fmtAmount(n) {
+      if (!n) return '—';
+      return '$' + n.toLocaleString() + ' / mo';
+    }
+
+    // ─── Filter & Sort Pipeline ────────────────────────────────────────────────
+    function getFilteredSorted() {
+      let rows = BOOKINGS.slice();
+
+      // Search
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        rows = rows.filter(b =>
+          String(b.id).includes(q) ||
+          b.customer.name.toLowerCase().includes(q) ||
+          b.customer.email.toLowerCase().includes(q) ||
+          b.listing.name.toLowerCase().includes(q) ||
+          b.contact.name.toLowerCase().includes(q)
+        );
+      }
+
+      // Date filter
+      if (state.filterDate) {
+        const now = new Date();
+        if (state.filterDate === 'this-month') {
+          const cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
+          rows = rows.filter(b => new Date(b.dateBooked) >= cutoff);
+        } else if (state.filterDate === 'last-month') {
+          const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          const end   = new Date(now.getFullYear(), now.getMonth(), 1);
+          rows = rows.filter(b => { const d = new Date(b.dateBooked); return d >= start && d < end; });
+        } else if (state.filterDate === 'last-3') {
+          const cutoff = new Date(now); cutoff.setMonth(cutoff.getMonth() - 3);
+          rows = rows.filter(b => new Date(b.dateBooked) >= cutoff);
+        } else if (state.filterDate === 'last-6') {
+          const cutoff = new Date(now); cutoff.setMonth(cutoff.getMonth() - 6);
+          rows = rows.filter(b => new Date(b.dateBooked) >= cutoff);
+        }
+      }
+
+      // Status filter
+      if (state.filterStatus) {
+        rows = rows.filter(b => b.status === state.filterStatus);
+      }
+
+      // Site filter
+      if (state.filterSite) {
+        rows = rows.filter(b => b.site === state.filterSite);
+      }
+
+      // Sort
+      if (state.sortField) {
+        const fieldMap = {
+          id:            b => b.id,
+          customerName:  b => b.customer.name,
+          listingName:   b => b.listing.name,
+          startDate:     b => b.startDate,
+          amount:        b => b.amount,
+          contactName:   b => b.contact.name,
+          site:          b => b.site,
+          spaces:        b => b.listing.spaces,
+          bdSpecialist:  b => b.bdSpecialist,
+          buildingOwner: b => b.buildingOwner,
+          programs:      b => b.programs,
+          partner:       b => b.partner,
+          priceChange:   b => b.priceChange,
+          payoutHold:    b => b.payoutHold ? 1 : 0,
+          ga4:           b => b.ga4,
+        };
+        const fn = fieldMap[state.sortField];
+        if (fn) {
+          rows.sort((a, b) => {
+            const av = fn(a), bv = fn(b);
+            if (av < bv) return state.sortDir === 'asc' ? -1 : 1;
+            if (av > bv) return state.sortDir === 'asc' ? 1 : -1;
+            return 0;
+          });
+        }
+      }
+
+      return rows;
+    }
+
+    // ─── Cell Renderers ────────────────────────────────────────────────────────
+    function renderCell(key, b) {
+      switch (key) {
+        case 'id':
+          return `<a class="id-link" href="#">#${b.id}</a><div class="cell-sub">${fmtDate(b.dateBooked)}</div>`;
+
+        case 'customer':
+          return `<div class="cell-name">${b.customer.name}</div>
+            <div class="cell-sub">${b.customer.email}<br>${b.customer.phone}</div>
+            ${badge(b.customer.status)}`;
+
+        case 'listing':
+          return `<div class="cell-name">${b.listing.name}</div>
+            <div class="cell-sub">${b.listing.classification} · ${b.listing.spaces} space${b.listing.spaces > 1 ? 's' : ''}</div>`;
+
+        case 'statuses': {
+          const hr = b.hostResponse === 'Approved' ? 'Host Approved'
+                   : b.hostResponse === 'Pending'  ? 'Host Pending'
+                   : b.hostResponse;
+          const bg = b.bgCheck === 'Passed'  ? 'BG Passed'
+                   : b.bgCheck === 'Pending' ? 'BG Pending'
+                   : b.bgCheck;
+          return `<div>${badge(b.status)}</div><div>${badge(hr)}</div><div>${badge(bg)}</div>`;
+        }
+
+        case 'period':
+          return `<div class="cell-name">${fmtDate(b.startDate)}</div>
+            <div class="cell-sub">→ ${fmtDate(b.endDate)}</div>`;
+
+        case 'financials':
+          return `<div class="cell-name">${fmtAmount(b.amount)}</div>
+            <div class="cell-sub">${b.paymentSource || '—'}${b.coupons ? `<br><span style="color:#00A7CA">${b.coupons}</span>` : ''}</div>`;
+
+        case 'contact': {
+          if (!b.contact.name && !b.contact.email) return '<span class="cell-sub">—</span>';
+          const isExp = state.expandedContacts.has(b.id);
+          const phoneHtml = b.contact.phone
+            ? `<div class="extra-detail${isExp ? ' open' : ''}"><div class="cell-sub">${b.contact.phone}</div></div>
+               <span class="more-link" data-id="${b.id}">${isExp ? 'less' : 'more'}</span>`
+            : '';
+          return `<div class="cell-name">${b.contact.name}</div>
+            <div class="cell-sub">${b.contact.email}</div>
+            ${phoneHtml}`;
+        }
+
+        case 'site':        return `<div class="cell-name">${b.site}</div>`;
+        case 'platform': {
+          const pMap = { 'WhereiPark': 'b-teal', 'Spacer': 'b-blue', 'Parkhound': 'b-orange' };
+          const pCls = pMap[b.platform] || 'b-gray';
+          return `<span class="badge ${pCls}">${b.platform || '—'}</span>`;
+        }
+        case 'spaces':      return `<div class="cell-name">${b.listing.spaces}</div>`;
+        case 'metro':       return `<div class="cell-name">${b.site}</div>`;
+        case 'bd':          return `<div class="cell-name">${b.bdSpecialist || '—'}</div>`;
+        case 'owner':       return `<div class="cell-name">${b.buildingOwner || '—'}</div>`;
+        case 'programs':    return `<div class="cell-name">${b.programs || '—'}</div>`;
+        case 'partner':     return `<div class="cell-name">${b.partner || '—'}</div>`;
+        case 'priceChange': return `<div class="cell-name">${b.priceChange || '—'}</div>`;
+        case 'payoutHold':  return b.payoutHold ? badge('Hold') : badge('No');
+        case 'ga4':          return `<div class="cell-sub">${b.ga4 || '—'}</div>`;
+        case 'pausedDate':   return `<div class="cell-name">${b.pausedDate ? fmtDate(b.pausedDate) : '—'}</div>`;
+        case 'resumedDate':  return `<div class="cell-name">${b.resumedDate ? fmtDate(b.resumedDate) : '—'}</div>`;
+        case 'requestedStart': return `<div class="cell-name">${b.requestedStart ? fmtDate(b.requestedStart) : fmtDate(b.startDate)}</div>`;
+        case 'couponsSep':   return `<div class="cell-name">${b.coupons || '—'}</div>`;
+        case 'company':      return `<div class="cell-name">${b.company || '—'}</div>`;
+        case 'bgDetail':     return `<div>${badge(b.bgCheck === 'Passed' ? 'BG Passed' : b.bgCheck === 'Pending' ? 'BG Pending' : b.bgCheck)}</div>`;
+        case 'listingClass': return `<div class="cell-name">${b.listing.classification}</div>`;
+        case 'actions':
+          return `<div class="actions">
+            <button class="icon-btn" title="View"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button class="icon-btn" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+          </div>`;
+        default: return '—';
+      }
+    }
+
+    // ─── Pagination ────────────────────────────────────────────────────────────
+    function renderPagination(total, totalPages) {
+      const start = (state.page - 1) * state.perPage;
+      const end = Math.min(start + state.perPage, total);
+      let pages = '';
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - state.page) <= 1) {
+          pages += `<button class="pg-btn${p === state.page ? ' active' : ''}" data-page="${p}">${p}</button>`;
+        } else if (Math.abs(p - state.page) === 2) {
+          pages += `<span style="padding:4px 3px;color:#9ca3af;font-size:11px">…</span>`;
+        }
+      }
+      document.getElementById('pagination').innerHTML = `
+        <span>Showing ${total === 0 ? 0 : start + 1}–${end} of ${total} booking${total !== 1 ? 's' : ''}</span>
+        <div class="page-btns">
+          <button class="pg-btn" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>Previous</button>
+          ${pages}
+          <button class="pg-btn" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''}>Next</button>
+        </div>`;
+    }
+
+    // ─── Main Render ───────────────────────────────────────────────────────────
+    function renderAll() {
+      const filtered = getFilteredSorted();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * state.perPage;
+      const pageRows = filtered.slice(start, start + state.perPage);
+      const visibleColDefs = COLUMNS.filter(c => state.visibleCols[c.key]);
+
+      // Results bar
+      const s = filtered.length === 0 ? 0 : start + 1;
+      const e = Math.min(start + state.perPage, filtered.length);
+      document.getElementById('results-bar').textContent =
+        `Showing ${s}–${e} of ${filtered.length} booking${filtered.length !== 1 ? 's' : ''}`;
+
+      // Column count badge (excludes 'actions')
+      const visCount = COLUMNS.filter(c => c.key !== 'actions' && state.visibleCols[c.key]).length;
+      document.getElementById('col-count').textContent = visCount;
+
+      // Table head
+      document.getElementById('table-head').innerHTML = '<tr>' +
+        visibleColDefs.map(c => {
+          if (!c.sortField) return `<th>${c.label}</th>`;
+          const isActive = state.sortField === c.sortField;
+          const dir = isActive ? state.sortDir : 'none';
+          return `<th data-sort="${c.sortField}">${c.label}<span class="sort-arrow ${dir}"></span></th>`;
+        }).join('') + '</tr>';
+
+      // Table body
+      if (pageRows.length === 0) {
+        document.getElementById('table-body').innerHTML =
+          `<tr><td colspan="${visibleColDefs.length}" class="empty-state">No bookings match your filters.</td></tr>`;
+      } else {
+        document.getElementById('table-body').innerHTML = pageRows.map(b =>
+          '<tr>' + visibleColDefs.map(c => `<td>${renderCell(c.key, b)}</td>`).join('') + '</tr>'
+        ).join('');
+      }
+
+      // Pagination
+      renderPagination(filtered.length, totalPages);
+
+      // Filter active classes
+      document.getElementById('filter-date').className   = 'filter-select' + (state.filterDate   ? ' active' : '');
+      document.getElementById('filter-status').className = 'filter-select' + (state.filterStatus ? ' active' : '');
+      document.getElementById('filter-site').className   = 'filter-select' + (state.filterSite   ? ' active' : '');
+    }
+
+    // ─── Column Toggle Panel ───────────────────────────────────────────────────
+    function renderColPanel() {
+      const visible = COLUMNS.filter(c => c.key !== 'actions' && state.visibleCols[c.key]);
+      const hidden  = COLUMNS.filter(c => c.key !== 'actions' && !state.visibleCols[c.key]);
+      let html = '';
+      if (visible.length) {
+        html += `<div class="col-section-label">Visible</div>`;
+        html += visible.map(c =>
+          `<label class="col-item"><input type="checkbox" data-col="${c.key}" checked><span>${c.label}</span></label>`
+        ).join('');
+      }
+      if (hidden.length) {
+        html += `<hr class="col-divider">`;
+        html += `<div class="col-section-label">Hidden</div>`;
+        html += hidden.map(c =>
+          `<label class="col-item"><input type="checkbox" data-col="${c.key}"><span style="color:#9ca3af">${c.label}</span></label>`
+        ).join('');
+      }
+      document.getElementById('col-panel-inner').innerHTML = html;
+    }
+
+    // ─── Init ──────────────────────────────────────────────────────────────────
+    function init() {
+      const sites = [...new Set(BOOKINGS.map(b => b.site))].sort();
+      const siteEl = document.getElementById('filter-site');
+      siteEl.innerHTML = '<option value="">All Sites</option>' +
+        sites.map(s => `<option value="${s}">${s}</option>`).join('');
+      renderAll();
+    }
+
+    init();
+
+    // ─── Event Listeners ───────────────────────────────────────────────────────
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value.trim();
+      state.page = 1;
+      renderAll();
+    });
+
+    document.getElementById('filter-date').addEventListener('change', e => {
+      state.filterDate = e.target.value;
+      state.page = 1;
+      renderAll();
+    });
+
+    document.getElementById('filter-status').addEventListener('change', e => {
+      state.filterStatus = e.target.value;
+      state.page = 1;
+      renderAll();
+    });
+
+    document.getElementById('filter-site').addEventListener('change', e => {
+      state.filterSite = e.target.value;
+      state.page = 1;
+      renderAll();
+    });
+
+    // Sort (delegated to thead)
+    document.getElementById('table-head').addEventListener('click', e => {
+      const th = e.target.closest('th[data-sort]');
+      if (!th) return;
+      const field = th.dataset.sort;
+      if (state.sortField === field) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortField = field;
+        state.sortDir = 'asc';
+      }
+      renderAll();
+    });
+
+    // Pagination (delegated)
+    document.getElementById('pagination').addEventListener('click', e => {
+      const btn = e.target.closest('.pg-btn[data-page]');
+      if (!btn || btn.disabled) return;
+      const p = parseInt(btn.dataset.page);
+      if (isNaN(p) || p < 1) return;
+      state.page = p;
+      renderAll();
+    });
+
+    // "more" / "less" expand contact (delegated to tbody)
+    document.getElementById('table-body').addEventListener('click', e => {
+      const link = e.target.closest('.more-link[data-id]');
+      if (!link) return;
+      const id = parseInt(link.dataset.id);
+      if (state.expandedContacts.has(id)) {
+        state.expandedContacts.delete(id);
+      } else {
+        state.expandedContacts.add(id);
+      }
+      renderAll();
+    });
+
+    // Columns button — toggle panel
+    document.getElementById('btn-columns').addEventListener('click', e => {
+      e.stopPropagation();
+      const panel = document.getElementById('col-panel');
+      const isOpen = panel.style.display !== 'none';
+      if (isOpen) {
+        panel.style.display = 'none';
+      } else {
+        renderColPanel();
+        panel.style.display = 'block';
+      }
+    });
+
+    // Close panel on outside click
+    document.addEventListener('click', e => {
+      const wrap = document.querySelector('.col-toggle-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('col-panel').style.display = 'none';
+      }
+    });
+
+    // Column checkbox change (delegated to panel inner)
+    document.getElementById('col-panel-inner').addEventListener('change', e => {
+      const cb = e.target.closest('input[data-col]');
+      if (!cb) return;
+      state.visibleCols[cb.dataset.col] = cb.checked;
+      renderColPanel();
+      renderAll();
+    });
+
+    // Reset
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.search = '';
+      state.filterDate = '';
+      state.filterStatus = '';
+      state.filterSite = '';
+      state.page = 1;
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-date').value = '';
+      document.getElementById('filter-status').value = '';
+      document.getElementById('filter-site').value = '';
+      renderAll();
+    });
+
+    // Export
+    document.getElementById('btn-export').addEventListener('click', () => {
+      alert('Export as CSV — in the production app this would download a CSV of the current filtered results.');
+    });
+  </script>
+</body>
+</html>
